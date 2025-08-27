@@ -1,0 +1,13 @@
+{
+  "name": "backend",
+  "version": "1.0.0",
+  "description": "- Redis => 6379 - MongoDB => 27017 - MainAPI => 4000 - Websockets => 2000 - ImageService => 8080 - JobsServer => 5000 - EffectsServer => 6000",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

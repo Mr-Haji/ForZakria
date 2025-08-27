@@ -1,0 +1,54 @@
+name: "[production] AUTH Server CI/CD"
+on:
+  push:
+    branches:
+      - production
+    paths:
+      - "auth_server/**"
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+
+      - # Add support for more platforms with QEMU (optional)
+        # https://github.com/docker/setup-qemu-action
+        name: Set up QEMU
+        uses: docker/setup-qemu-action@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Declare Variables
+        id: vars
+        shell: bash
+        run: echo "::set-output name=sha_short::$(git rev-parse --short HEAD)"
+
+      - name: Login to Docker Hub
+        uses: docker/login-action@v1
+        with:
+          registry: docker.io
+          username: livomaroc
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Pass Version ENV to Dockerfile
+        shell: bash
+        run: echo ENV VERSION=${{ steps.vars.outputs.sha_short }} >> ./auth_server/Dockerfile
+
+      - name: Build and Publish
+        uses: docker/build-push-action@v4
+        with:
+          context: ./auth_server
+          file: ./auth_server/Dockerfile
+          push: true
+          tags: livomaroc/auth-server:${{ steps.vars.outputs.sha_short }},livomaroc/auth-server:production-upstream
+          platforms: linux/amd64,linux/arm64
+
+      - name: Rollout Deployment Version
+        uses: actions-hub/kubectl@master
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBECONFIG }}
+        with:
+          args: -n production set image deployment/auth-deployment auth-container=livomaroc/auth-server:${{ steps.vars.outputs.sha_short }}

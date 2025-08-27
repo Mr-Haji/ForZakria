@@ -1,0 +1,31 @@
+name: "[work] Archiving Job Build Image"
+on:
+  push:
+    branches:
+      - work
+    paths:
+      - "archiving_job/**"
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v2
+
+      - # Add support for more platforms with QEMU (optional)
+        # https://github.com/docker/setup-qemu-action
+        name: Set up QEMU
+        uses: docker/setup-qemu-action@v2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Build and Publish
+        uses: docker/build-push-action@v4
+        with:
+          context: ./archiving_job
+          file: ./archiving_job/Dockerfile
+          push: false
+          tags: livomaroc/archiving-job:test-upstream
+          platforms: linux/amd64,linux/arm64
